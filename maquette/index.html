@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPIFOOT FC — Maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="proto-bar">
+  <span class="mono">&lt; MAQUETTE /&gt;</span>
+  <label>Voir en tant que
+    <select id="role-select">
+      <option value="membre">Membre permanent</option>
+      <option value="president">Président (admin total)</option>
+      <option value="vp">Vice-président (admin total)</option>
+      <option value="tech">Chargé tech (admin temporaire)</option>
+      <option value="com">Chargé de communication</option>
+    </select>
+  </label>
+  <a href="#/">Vitrine</a><a href="#/login">Connexion</a><a href="#/app/dashboard">Espace club</a><a href="#/scan">Scan mobile</a>
+</div>
+<div id="root"></div>
+<div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
+<script src="app.js"></script>
+</body>
+</html>

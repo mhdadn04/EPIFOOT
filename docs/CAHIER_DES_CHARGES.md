@@ -4,7 +4,7 @@
 |---|---|
 | Projet | Site vitrine + espace club (dashboards membre et admin) |
 | Club | EpiFoot FC — EPITECH Bénin, Cotonou |
-| Version | 0.1 (brouillon, à valider après revue de la maquette) |
+| Version | 0.2 (maquette v2 : univers foot, terrain et buts revus) |
 | Date | 20/12/2026 |
 | Porteur | Mohamed ALASSANE (Président) |
 | Équipe technique | Mohamed ALASSANE, Rayann (chargé tech) |
@@ -22,7 +22,7 @@ Le club gère aujourd'hui ses membres avec Microsoft Forms, un classeur Excel su
 - annuler ou déplacer une séance n'existe pas ;
 - tout disparaît à la suppression du compte étudiant du président.
 
-Le projet remplace ce système par une plateforme web du club, reprise des données existantes comprise. Le design suit la charte de my.epitech.eu.
+Le projet remplace ce système par une plateforme web du club, reprise des données existantes comprise. Le design est propre au club : univers football, couleurs du logo EpiFoot.
 
 ## 2. Objectifs
 
@@ -31,7 +31,7 @@ Le projet remplace ce système par une plateforme web du club, reprise des donn�
 3. Donner au bureau un espace d'administration : séances, présence par QR, buteurs, membres, publications.
 4. Rendre la présence fiable : QR qui change toutes les 25 s, réservé aux inscrits.
 5. Rappeler aux inscrits la séance 30 min avant.
-6. Survivre aux changements de bureau : comptes de service au nom du club, documentation de passation.
+6. Survivre aux changements de bureau : au moins deux admins, rôles transférables, documentation de passation.
 7. **Coût nul** : aucun achat, aucun abonnement.
 
 ## 3. Acteurs et rôles
@@ -40,8 +40,8 @@ Le projet remplace ce système par une plateforme web du club, reprise des donn�
 |---|---|---|
 | Visiteur | Tout le monde | Vitrine uniquement |
 | Membre permanent | Tout inscrit au club | Son tableau de bord, planning, inscriptions, pointage, classement, ses stats |
-| Chargé de communication | Godsave ABALLO | Membre + publications sur la vitrine (périmètre exact à préciser) |
-| Chargé tech | Rayann | Accès admin **temporaire** (date d'expiration, par défaut fin de l'implémentation), puis membre |
+| Chargé de communication | Godsave ABALLO | Membre + publications (actus, affiches) sur la vitrine. Le reste de son travail (réseaux, groupes de discussion) se fait hors plateforme |
+| Chargé tech | Rayann | Accès admin **temporaire** jusqu'au 28/02/2027 (fin du projet), puis membre |
 | Vice-président | Tehronne TIGRI | Tout, comme le président |
 | Président | Mohamed ALASSANE | Tout, y compris l'attribution des rôles |
 
@@ -59,6 +59,7 @@ Règles :
 
 ### 4.2 Connexion et inscription au club
 - Connexion par lien magique envoyé par email, **limitée aux adresses `@epitech.eu`**. Pas de mot de passe.
+- Le club est réservé aux personnes d'EPITECH, actuelles ou passées : les alumni gardent leur adresse `@epitech.eu` et peuvent s'inscrire. Aucune autre adresse n'est acceptée.
 - À la première connexion : fiche à compléter (nom et prénom, WhatsApp, promotion et rentrée, parcours, acceptation du règlement, remarques). Les listes reprennent celles du formulaire actuel.
 - L'ID membre est attribué automatiquement (`EPI-001`, `EPI-002`…). Les ID existants sont conservés à l'import.
 - Les champs exclus du cahier initial restent exclus (statut, poste, niveau, disponibilités, équipe compétition, contact d'urgence, droit à l'image, participation aux événements).
@@ -69,8 +70,9 @@ Règles :
 - Liste des prochaines séances et événements, avec inscription en un clic.
 
 ### 4.4 Planning et inscriptions aux séances
-- Vue semaine (et vue mois), avec un filtre « séances où je suis inscrit ».
-- Le membre peut s'inscrire à n'importe quelle séance ouverte, et se désinscrire jusqu'au début de la séance.
+- Calendrier présenté comme un programme de matchs (liste des séances à venir, semaine par semaine), avec un filtre « mes séances ».
+- Le membre peut s'inscrire à n'importe quelle séance ouverte.
+- **Les inscriptions ferment 24 h avant la séance**, et **la désinscription n'est plus possible moins de 24 h avant**. Exemple : pour une séance demain à 15h30, on ne peut plus s'inscrire ni se désinscrire à partir d'aujourd'hui 15h30.
 - Une séance a un nombre de places. Une fois complète, l'inscription est fermée (liste d'attente : hors V1).
 - Les séances annulées restent visibles barrées, avec un lien vers la nouvelle date.
 
@@ -100,13 +102,18 @@ Règles :
 - Une séance annulée ne fait perdre aucun XP.
 - L'XP est **recalculé à partir des événements** (présences, buts) et jamais saisi à la main. Le barème reste donc modifiable sans casser l'historique.
 
-### 4.7 Matchs, buteurs et passeurs (admin)
-- Pour une séance ou un match : deux équipes, score, et liste des buts (buteur, passeur décisif facultatif, minute, équipe).
+### 4.7 Terrain : équipes, rotations et buts (admin)
+Fonctionnement réel des séances : les joueurs sont mélangés. Quand il y a des équipes, elles sont recomposées à chaque séance et désignées par leur rang (Équipe 1, Équipe 2…). Avec plusieurs équipes, on joue des rotations de 10 min entre deux équipes : la perdante sort, la gagnante reste.
+
+- **Équipes du jour (facultatif)** : composées à la main ou tirées au sort parmi les présents. Elles ne valent que pour la séance.
+- **Rotations (facultatif)** : pour chaque rotation, les deux équipes et la gagnante. Un bilan donne le classement des équipes de la séance.
+- **Buts** : seulement le buteur et le passeur décisif (facultatif). **Pas de minute, pas d'équipe.**
 - Un but peut être ajouté ou supprimé. Les stats et l'XP se mettent à jour aussitôt sur les dashboards.
+- Les rotations ne rapportent pas d'XP pour l'instant.
 - Classement : XP, buts, passes décisives, présences, avec un podium.
 
 ### 4.8 Gestion des séances (admin)
-- Créneaux récurrents (par défaut 2 par semaine, jours et heures à confirmer). Les séances sont générées automatiquement chaque semaine.
+- Créneaux fixes (2 par semaine ; provisoire : jeudi 16h00–17h30, dimanche 15h30–17h00). Les séances sont générées automatiquement chaque semaine.
 - Une séance ponctuelle peut aussi être créée (entraînement, match, classico, tournoi).
 - **Annuler** une séance, avec un motif envoyé aux inscrits.
 - **Reprogrammer** une séance à une autre date, heure ou lieu, en gardant les inscrits ; ils sont prévenus.
@@ -127,6 +134,14 @@ Règles :
 - Événements notifiés : rappel, annulation, reprogrammation, confirmation d'inscription.
 - WhatsApp est exclu : l'API officielle est payante.
 
+### 4.12 Charte graphique
+- Ambiance : soirée de match. Fond nuit marine, pelouse rayée avec lignes à la craie, bandeau défilant façon diffusion TV.
+- Couleurs : nuit `#060E22`, marine `#0B1A3A`, bleu du logo `#2457FF`, pelouse `#0F8A4A`, craie `#F4F6FB`, or `#FFC93C` (XP, podium), rouge `#E5383B`.
+- Typo : Barlow Condensed en italique gras pour les titres et les chiffres, Barlow pour le texte.
+- Éléments : carte joueur (niveau, PRÉ / XP / BUT / PAS), maillots numérotés, calendrier façon programme de matchs, classement façon championnat avec la forme (5 dernières séances), afficheur LED pour le code de présence.
+- Vocabulaire : Vestiaire, Calendrier, Classement, Ma carte joueur, Terrain & buts, Effectif, Staff.
+- Logo : version 1 de la 2e ligne des propositions (ballon avec traînées). Une version vectorielle reste à produire.
+
 ## 5. Exigences
 
 ### 5.1 Exigences fonctionnelles
@@ -139,13 +154,14 @@ Règles :
 | EF-04 | Rôles : membre, chargé com, chargé tech (expirant), VP, président | V1 |
 | EF-05 | Créneaux récurrents et génération automatique des séances | V1 |
 | EF-06 | Créer, annuler et reprogrammer une séance, inscrits prévenus | V1 |
-| EF-07 | Planning semaine/mois avec inscription et désinscription | V1 |
+| EF-07 | Calendrier avec inscription et désinscription, fermées 24 h avant | V1 |
 | EF-08 | QR + code à 6 chiffres qui changent toutes les 25 s | V1 |
 | EF-09 | Pointage réservé aux inscrits, une seule fois, séance ouverte | V1 |
 | EF-10 | Pointage manuel tracé, et clôture de séance (absences) | V1 |
 | EF-11 | Calcul de l'XP selon le barème du §4.6 | V1 |
 | EF-12 | Dashboard membre : présences, XP/niveau, buts, passes, rang | V1 |
-| EF-13 | Saisie des matchs : score, buteurs, passeurs | V1 |
+| EF-13 | Saisie des buts (buteur + passeur) par séance | V1 |
+| EF-13b | Équipes du jour et rotations de 10 min (facultatif) | V2 |
 | EF-14 | Classements XP / buts / passes / présences | V1 |
 | EF-15 | Import depuis le classeur Excel existant | V1 |
 | EF-16 | Rappel par email 30 min avant la séance | V1 |
@@ -162,12 +178,12 @@ Règles :
 |---|---|
 | ENF-01 | **Coût nul** : uniquement des offres gratuites, sans carte bancaire |
 | ENF-02 | Mobile d'abord pour le membre (scan, inscription). Écran admin du QR utilisable en projection |
-| ENF-03 | Charte my.epitech.eu : thème sombre `#181818`, bleu `#013afb`, titres Anton, libellés Space Mono, texte IBM Plex Sans, logo EpiFoot retenu |
+| ENF-03 | Charte EpiFoot (voir §4.12) : univers foot, couleurs du logo, pas de codes visuels « tech » |
 | ENF-04 | Sécurité : contrôle des droits **côté base** (Row Level Security), pas seulement dans l'interface |
 | ENF-05 | Le jeton du QR est calculé par le serveur à partir d'un secret propre à la séance, et n'est jamais devinable côté client |
 | ENF-06 | Données personnelles : visibles seulement par le membre et les admins. Le numéro WhatsApp n'est jamais public |
 | ENF-07 | Sauvegarde automatique hebdomadaire de la base |
-| ENF-08 | Passation : comptes GitHub, Vercel et Supabase au nom d'une adresse du club, et au moins deux admins à tout moment |
+| ENF-08 | Passation : comptes GitHub, Vercel et Supabase sur le compte du président pour l'instant, au moins deux admins à tout moment, transfert documenté |
 | ENF-09 | Pointage traité en moins de 2 s, même avec 30 membres qui scannent en même temps |
 | ENF-10 | Interface en français |
 
@@ -241,14 +257,14 @@ xp_view       -- vue SQL calculée à partir de attendances, registrations, goal
 |---|---|
 | Un membre envoie le QR à un absent | QR valable 25 s, réservé aux inscrits, un seul pointage, contrôle visuel du bureau |
 | Pas de réseau au terrain | Pointage manuel par un admin |
-| Départ d'un admin ou du président | Comptes au nom du club, au moins 2 admins, rôles qui expirent, doc de passation |
+| Départ d'un admin ou du président | Au moins 2 admins, rôles qui expirent, transfert des comptes et doc de passation |
 | Limites des offres gratuites | Volume du club très en dessous (≈ 50 membres, 2 séances par semaine) |
 
 ## 11. Points ouverts
 
-1. Jours et horaires exacts des 2 séances hebdomadaires, et les lieux.
-2. Périmètre exact du chargé de com (publications seules ? envoi d'annonces ?).
-3. Date de fin d'accès admin du chargé tech (31/03/2027 proposé).
-4. Adresse email du club pour les comptes de service (à créer, gratuite).
-5. Le site doit-il pouvoir accepter des membres sans adresse `@epitech.eu` (alumni, personnel) ?
-6. Délai de désinscription : jusqu'au début de la séance, ou X heures avant ?
+1. Jours et horaires définitifs des 2 séances. Provisoire : jeudi 16h00–17h30 et dimanche 15h30–17h00 (horaires de l'an dernier). Lieux à préciser.
+2. Rotations : que se passe-t-il en cas de match nul (les deux sortent ? l'équipe la plus ancienne sort ?) ?
+3. Les victoires en rotation doivent-elles rapporter de l'XP ?
+4. Autres remarques sur la maquette, à venir.
+
+Tranché le 20/12/2026 : chargé com = publications seulement ; chargé tech admin jusqu'au 28/02/2027 ; comptes sur le compte du président ; réservé aux adresses `@epitech.eu` (alumni compris) ; inscription et désinscription fermées 24 h avant.

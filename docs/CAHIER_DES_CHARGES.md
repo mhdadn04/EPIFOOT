@@ -4,7 +4,7 @@
 |---|---|
 | Projet | Site vitrine + espace club (dashboards membre et admin) |
 | Club | EpiFoot FC — EPITECH Bénin, Cotonou |
-| Version | 0.2 (maquette v2 : univers foot, terrain et buts revus) |
+| Version | 0.3 (buts seuls : équipes et rotations retirées) |
 | Date | 20/12/2026 |
 | Porteur | Mohamed ALASSANE (Président) |
 | Équipe technique | Mohamed ALASSANE, Rayann (chargé tech) |
@@ -102,14 +102,13 @@ Règles :
 - Une séance annulée ne fait perdre aucun XP.
 - L'XP est **recalculé à partir des événements** (présences, buts) et jamais saisi à la main. Le barème reste donc modifiable sans casser l'historique.
 
-### 4.7 Terrain : équipes, rotations et buts (admin)
-Fonctionnement réel des séances : les joueurs sont mélangés. Quand il y a des équipes, elles sont recomposées à chaque séance et désignées par leur rang (Équipe 1, Équipe 2…). Avec plusieurs équipes, on joue des rotations de 10 min entre deux équipes : la perdante sort, la gagnante reste.
+### 4.7 Buts et passes décisives (admin)
+Pendant les séances, les joueurs sont mélangés. Les équipes, quand il y en a, changent à chaque fois, et les rotations de 10 min (le perdant sort, tirs au but en cas d'égalité) se jouent sans personne pour tout saisir. La plateforme ne gère donc **ni les équipes, ni les rotations, ni les scores**.
 
-- **Équipes du jour (facultatif)** : composées à la main ou tirées au sort parmi les présents. Elles ne valent que pour la séance.
-- **Rotations (facultatif)** : pour chaque rotation, les deux équipes et la gagnante. Un bilan donne le classement des équipes de la séance.
-- **Buts** : seulement le buteur et le passeur décisif (facultatif). **Pas de minute, pas d'équipe.**
+- Par séance, l'admin saisit seulement les buts : **buteur** et **passeur décisif** (facultatif). Pas de minute, pas d'équipe.
+- Seuls les présents de la séance sont proposés. La saisie peut se faire après la séance.
 - Un but peut être ajouté ou supprimé. Les stats et l'XP se mettent à jour aussitôt sur les dashboards.
-- Les rotations ne rapportent pas d'XP pour l'instant.
+- Gagner une rotation ne rapporte pas d'XP.
 - Classement : XP, buts, passes décisives, présences, avec un podium.
 
 ### 4.8 Gestion des séances (admin)
@@ -139,7 +138,7 @@ Fonctionnement réel des séances : les joueurs sont mélangés. Quand il y a de
 - Couleurs : nuit `#060E22`, marine `#0B1A3A`, bleu du logo `#2457FF`, pelouse `#0F8A4A`, craie `#F4F6FB`, or `#FFC93C` (XP, podium), rouge `#E5383B`.
 - Typo : Barlow Condensed en italique gras pour les titres et les chiffres, Barlow pour le texte.
 - Éléments : carte joueur (niveau, PRÉ / XP / BUT / PAS), maillots numérotés, calendrier façon programme de matchs, classement façon championnat avec la forme (5 dernières séances), afficheur LED pour le code de présence.
-- Vocabulaire : Vestiaire, Calendrier, Classement, Ma carte joueur, Terrain & buts, Effectif, Staff.
+- Vocabulaire : Vestiaire, Calendrier, Classement, Ma carte joueur, Buts, Effectif, Staff.
 - Logo : version 1 de la 2e ligne des propositions (ballon avec traînées). Une version vectorielle reste à produire.
 
 ## 5. Exigences
@@ -161,7 +160,6 @@ Fonctionnement réel des séances : les joueurs sont mélangés. Quand il y a de
 | EF-11 | Calcul de l'XP selon le barème du §4.6 | V1 |
 | EF-12 | Dashboard membre : présences, XP/niveau, buts, passes, rang | V1 |
 | EF-13 | Saisie des buts (buteur + passeur) par séance | V1 |
-| EF-13b | Équipes du jour et rotations de 10 min (facultatif) | V2 |
 | EF-14 | Classements XP / buts / passes / présences | V1 |
 | EF-15 | Import depuis le classeur Excel existant | V1 |
 | EF-16 | Rappel par email 30 min avant la séance | V1 |
@@ -249,6 +247,7 @@ xp_view       -- vue SQL calculée à partir de attendances, registrations, goal
 - Paiements et cotisations.
 - Intégration WhatsApp.
 - Application mobile native (le site sera installable en PWA).
+- Équipes, rotations et scores des matchs de séance.
 - Géolocalisation au pointage. Elle reste possible plus tard si la fraude persiste.
 
 ## 10. Risques
@@ -263,8 +262,8 @@ xp_view       -- vue SQL calculée à partir de attendances, registrations, goal
 ## 11. Points ouverts
 
 1. Jours et horaires définitifs des 2 séances. Provisoire : jeudi 16h00–17h30 et dimanche 15h30–17h00 (horaires de l'an dernier). Lieux à préciser.
-2. Rotations : que se passe-t-il en cas de match nul (les deux sortent ? l'équipe la plus ancienne sort ?) ?
-3. Les victoires en rotation doivent-elles rapporter de l'XP ?
-4. Autres remarques sur la maquette, à venir.
+2. Autres remarques sur la maquette, à venir.
+3. Direction du design à affiner (v3).
 
 Tranché le 20/12/2026 : chargé com = publications seulement ; chargé tech admin jusqu'au 28/02/2027 ; comptes sur le compte du président ; réservé aux adresses `@epitech.eu` (alumni compris) ; inscription et désinscription fermées 24 h avant.
+Tranché le 23/12/2026 : pas d'équipes ni de rotations sur la plateforme (personne pour saisir pendant le jeu), seulement buteurs et passeurs ; une rotation gagnée ne rapporte pas d'XP.

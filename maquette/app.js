@@ -84,7 +84,7 @@ function vitrine() {
     <div>
       <div class="kicker"><span class="stripes"><i></i><i></i><i></i></span>EPITECH Bénin · Saison 2026-2027</div>
       <h1>Ici on joue,<br><em>on ne code pas.</em></h1>
-      <p>EpiFoot FC, le club de foot d'EPITECH Bénin. Deux séances par semaine, des matchs en rotation, des classicos et un classement qui se gagne sur le terrain.</p>
+      <p>EpiFoot FC, le club de foot d'EPITECH Bénin. Deux séances par semaine, des matchs entre potes, des classicos et un classement qui se gagne sur le terrain.</p>
       <div class="ctas"><a class="btn gold" href="#/login">Rejoindre l'équipe</a><a class="btn chalk" href="#seances">Prochaines séances</a></div>
     </div>
     <img class="hero-logo" src="${LOGO}" alt="">
@@ -151,7 +151,7 @@ function login() {
 const NAV = [
   ['Mon espace', [['dashboard', '🏟️', 'Vestiaire'], ['calendrier', '📅', 'Calendrier'], ['classement', '🏆', 'Classement'], ['stats', '🪪', 'Ma carte joueur']]],
   ['Communication', [['publications', '📣', 'Publications', 'pub']]],
-  ['Staff', [['seances', '📋', 'Séances', 'admin'], ['terrain', '⚽', 'Terrain & buts', 'admin'], ['effectif', '👥', 'Effectif', 'admin'], ['acces', '🔑', 'Rôles & accès', 'roles']]],
+  ['Staff', [['seances', '📋', 'Séances', 'admin'], ['buts', '⚽', 'Buts', 'admin'], ['effectif', '👥', 'Effectif', 'admin'], ['acces', '🔑', 'Rôles & accès', 'roles']]],
 ];
 function shell(page, content) {
   const r = ROLES[role], m = me();
@@ -379,50 +379,35 @@ function startQr() {
   tick(); qrTimer = setInterval(tick, 1000);
 }
 
-// ---------- STAFF : TERRAIN (équipes, rotations, buts) ----------
-// Les équipes changent à chaque séance et sont désignées par leur rang (Équipe 1, 2, 3…).
-// Rotations de 10 min entre deux équipes : le perdant sort, le gagnant reste.
-const TEAMS = [
-  ['EPI-007', 'EPI-014', 'EPI-001', 'EPI-025', 'EPI-011'],
-  ['EPI-002', 'EPI-009', 'EPI-004', 'EPI-022', 'EPI-016'],
-  ['EPI-019', 'EPI-003', 'EPI-011', 'EPI-022', 'EPI-025'],
-];
-const ROTATIONS = [[1, 2, 1], [1, 3, 3], [3, 2, 2], [2, 1, 2]]; // [équipe A, équipe B, gagnante]
+// ---------- STAFF : BUTS ----------
+// Seuls les buteurs et passeurs sont saisis (pas d'équipes, de minute ni de rotations).
 const GOALS = [['EPI-007', 'EPI-014'], ['EPI-002', 'EPI-004'], ['EPI-007', null], ['EPI-019', 'EPI-003'], ['EPI-009', 'EPI-002'], ['EPI-014', 'EPI-001']];
-function terrain() {
+function buts() {
   const opts = MEMBERS.map((m) => `<option>${m.name}</option>`).join('');
-  const wins = [1, 2, 3].map((t) => ({ t, w: ROTATIONS.filter((r) => r[2] === t).length })).sort((a, b) => b.w - a.w);
   const scorers = {}; GOALS.forEach(([b]) => { scorers[b] = (scorers[b] || 0) + 1; });
-  const topScorer = Object.entries(scorers).sort((a, b) => b[1] - a[1])[0];
+  const [topId, topN] = Object.entries(scorers).sort((a, b) => b[1] - a[1])[0];
   return `
-  <div class="page-head"><div><div class="sub">Staff</div><h1>Terrain & buts</h1></div><select class="input" style="width:280px"><option>Dimanche 10/01 · 15h30</option><option>Jeudi 07/01 · 16h00</option></select></div>
-  <div class="block-title"><h2>Équipes du jour</h2><span class="right">Facultatif · changent à chaque séance</span></div>
-  <div class="teams">
-    ${TEAMS.map((t, i) => `<div class="team t${i + 1}"><div class="head">Équipe ${i + 1}<small>${t.length} joueurs</small></div><ul>${t.map((id) => `<li>${byId(id).name}</li>`).join('')}</ul></div>`).join('')}
-    <div class="team" style="display:grid;place-items:center;border-style:dashed;min-height:150px"><div style="text-align:center"><button class="btn sm" onclick="toast('Équipes tirées au sort parmi les présents')">🎲 Tirer au sort</button><br><button class="btn sm ghost" style="margin-top:8px">+ Ajouter une équipe</button></div></div>
-  </div>
-  <div class="grid-2" style="margin-top:6px">
+  <div class="page-head"><div><div class="sub">Staff</div><h1>Buts</h1></div><select class="input" style="width:280px"><option>Dimanche 10/01 · 15h30</option><option>Jeudi 07/01 · 16h00</option></select></div>
+  <div class="grid-2">
     <div>
-      <div class="block-title"><h2>Rotations · 10 min</h2></div>
-      <div class="card" style="padding:0">
-        ${ROTATIONS.map(([a, b, w], i) => `<div class="rot"><span class="n">Rot. ${i + 1}</span><span class="tm ${w === a ? '' : 'lose'}">Équipe ${a}</span><span class="vs">VS</span><span class="tm ${w === b ? '' : 'lose'}">Équipe ${b}</span><span class="chip c-green">Équipe ${w} reste</span></div>`).join('')}
-        <div class="rot" style="grid-template-columns:60px 1fr 40px 1fr 140px"><span class="n">Rot. ${ROTATIONS.length + 1}</span>
-          <select class="input"><option>Équipe 2</option><option>Équipe 1</option><option>Équipe 3</option></select><span class="vs">VS</span>
-          <select class="input"><option>Équipe 3</option><option>Équipe 1</option><option>Équipe 2</option></select>
-          <select class="input"><option>Qui gagne ?</option><option>Équipe 2</option><option>Équipe 3</option></select></div>
-      </div>
-      <div class="card" style="margin-top:12px;font-size:14px"><b style="color:#fff">Bilan des équipes :</b> ${wins.map((x, i) => `${i ? i + 1 + 'e' : '1re'} Équipe ${x.t} (${x.w} victoire${x.w > 1 ? 's' : ''})`).join(' · ')}</div>
-    </div>
-    <div>
-      <div class="block-title"><h2>Buts de la séance</h2><span class="right">${GOALS.length} buts · meilleur buteur ${byId(topScorer[0]).first}</span></div>
       <div class="card">
+        <div class="block-title" style="margin-top:0"><h2>Ajouter un but</h2></div>
         <div class="form-row">
           <div class="field" style="margin:0"><label>Buteur</label><select class="input">${opts}</select></div>
           <div class="field" style="margin:0"><label>Passeur décisif</label><select class="input"><option>— aucun —</option>${opts}</select></div>
           <button class="btn primary" onclick="toast('But ! +3 XP buteur, +2 XP passeur')">Ajouter</button>
         </div>
+        <p class="muted" style="font-size:13px;margin-bottom:0">Seuls les joueurs présents à la séance sont proposés. Les XP arrivent tout de suite sur leur carte joueur.</p>
       </div>
-      <div class="card" style="padding:0;margin-top:12px">
+      <div class="scoreline" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+        <div><b>${GOALS.length}</b><span>Buts</span></div>
+        <div><b>${GOALS.filter((g) => g[1]).length}</b><span>Passes D.</span></div>
+        <div><b>${topN}</b><span>${byId(topId).first}, top buteur</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:0">
+        <div class="block-title" style="margin:16px 16px 6px"><h2>Feuille de buts</h2></div>
         ${GOALS.map(([b, p]) => `<div class="goal">⚽<span class="who"><b>${byId(b).name}</b>${p ? `<span class="muted"> · passe de ${byId(p).name}</span>` : ''}</span><button class="btn sm ghost">✕</button></div>`).join('')}
       </div>
     </div>
@@ -465,7 +450,7 @@ function acces() {
     ['Publier des actus sur la vitrine', 0, 1, 1, 1, 1],
     ['Créer, annuler, reprogrammer des séances', 0, 0, 1, 1, 1],
     ['Lancer la présence QR, pointer à la main', 0, 0, 1, 1, 1],
-    ['Équipes, rotations, buteurs et passeurs', 0, 0, 1, 1, 1],
+    ['Saisir buteurs et passeurs', 0, 0, 1, 1, 1],
     ['Gérer l\'effectif (fiches, import, export)', 0, 0, 1, 1, 1],
     ['Attribuer les rôles et leurs dates de fin', 0, 0, 0, 1, 1],
   ];
@@ -506,8 +491,8 @@ function scan() {
 }
 
 // ---------- ROUTEUR ----------
-const PAGES = { dashboard, calendrier, classement, stats, seances, presence, terrain, effectif, publications, acces };
-const GUARD = { seances: 'admin', presence: 'admin', terrain: 'admin', effectif: 'admin', acces: 'roles', publications: 'pub' };
+const PAGES = { dashboard, calendrier, classement, stats, seances, presence, buts, effectif, publications, acces };
+const GUARD = { seances: 'admin', presence: 'admin', buts: 'admin', effectif: 'admin', acces: 'roles', publications: 'pub' };
 function route() {
   clearInterval(qrTimer); closeModal();
   const h = location.hash || '#/';

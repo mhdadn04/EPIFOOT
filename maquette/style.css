@@ -227,17 +227,7 @@ footer.site { padding: 30px 44px 80px; border-top: 3px solid var(--blue); displa
 .live-list .item.ko { color: #ff8a8c; }
 @keyframes flash { from { background: #0f8a4a55; } to { background: transparent; } }
 
-/* terrain : équipes, rotations, buts */
-.teams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.team { border-radius: 8px; background: var(--navy); border: 1px solid var(--line); overflow: hidden; }
-.team .head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; color: #fff; font: italic 800 22px var(--cond); text-transform: uppercase; }
-.team .head small { font: 700 13px var(--cond); opacity: .85; }
-.team ul { list-style: none; margin: 0; padding: 8px 14px 12px; font-size: 14px; } .team li { padding: 3px 0; border-bottom: 1px dashed var(--line); }
-.t1 .head { background: var(--blue); } .t2 .head { background: var(--pitch); } .t3 .head { background: #b5179e; } .t4 .head { background: #e85d04; }
-.rot { display: grid; grid-template-columns: 60px 1fr 40px 1fr 140px; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
-.rot .n { font: italic 800 16px var(--cond); color: var(--muted); text-transform: uppercase; }
-.rot .tm { font: italic 800 20px var(--cond); text-transform: uppercase; color: #fff; } .rot .tm.lose { color: var(--muted); text-decoration: line-through; }
-.rot .vs { font: italic 800 16px var(--cond); color: var(--gold); text-align: center; }
+/* buts */
 .goal { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 15px; }
 .goal .who { flex: 1; } .goal b { color: #fff; font: italic 800 19px var(--cond); text-transform: uppercase; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }

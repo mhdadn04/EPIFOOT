@@ -1,6 +1,9 @@
 'use client';
 
-import { AppShell, useGuardedPage, type ClubPage } from '@/components/AppShell';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { AppShell, canAccess, type ClubPage } from '@/components/AppShell';
+import { useApp } from '@/lib/context';
 import { Dashboard } from '@/components/pages/Dashboard';
 import { Calendrier } from '@/components/pages/Calendrier';
 import { Classement } from '@/components/pages/Classement';
@@ -28,8 +31,13 @@ function PageContent({ page }: { page: ClubPage }) {
 }
 
 export function ClubPageHost({ page }: { page: ClubPage }) {
-  const allowed = useGuardedPage(page);
-  const active: ClubPage = allowed ? page : 'dashboard';
+  const { data } = useApp();
+  const router = useRouter();
+  useEffect(() => {
+    if (data === null) router.replace('/login');
+  }, [data, router]);
+  if (!data) return null;
+  const active: ClubPage = canAccess(data.viewer.role, page) ? page : 'dashboard';
   return (
     <AppShell page={active === 'presence' ? 'seances' : active}>
       <PageContent page={active} />

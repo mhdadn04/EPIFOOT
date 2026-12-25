@@ -113,7 +113,8 @@ export const DAYS_L = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendr
 export const byId = (id: string) => MEMBERS.find((m) => m.id === id)!;
 export const me = (role: RoleKey) => byId(ME[role]);
 export const level = (xp: number) => ({ lvl: Math.floor(xp / 100) + 1, pct: xp % 100 });
-export const rankOf = (m: Member) => [...MEMBERS].sort((a, b) => b.xp - a.xp).indexOf(m) + 1;
+export const rankOf = (m: { xp: number }, list: { xp: number }[] = MEMBERS) =>
+  [...list].sort((a, b) => b.xp - a.xp).findIndex((x) => x.xp === m.xp) + 1;
 export const sess = (id?: string) => SESSIONS.find((s) => s.id === id)!;
 export const hm = (t: Date) => `${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`;
 export const dayLabel = (s: Session) => `${DAYS_L[s.start.getDay()]} ${s.start.getDate()}/01`;

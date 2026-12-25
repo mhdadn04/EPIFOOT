@@ -1,11 +1,11 @@
 'use client';
 
 import { useApp } from '@/lib/context';
-import { SESSIONS } from '@/lib/data';
 import { FixtureRow, NewSessionModal, RecurModal } from '@/components/Fragments';
 
 export function Seances() {
-  const { modal } = useApp();
+  const { data, modal } = useApp();
+  if (!data) return null;
   return (
     <>
       <div className="page-head">
@@ -15,7 +15,7 @@ export function Seances() {
           <button className="btn primary" onClick={() => modal(<NewSessionModal />)}>+ Nouvelle séance</button>
         </div>
       </div>
-      {SESSIONS.map((s) => <FixtureRow s={s} staff key={s.id} />)}
+      {data.sessions.map((s) => <FixtureRow s={s} data={data} staff key={s.id} />)}
     </>
   );
 }

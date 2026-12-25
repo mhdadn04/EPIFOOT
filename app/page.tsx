@@ -1,5 +1,10 @@
 import { Vitrine } from '@/components/pages/Vitrine';
+import { getViewer } from '@/lib/auth';
+import { loadVitrine } from '@/lib/load';
 
-export default function HomePage() {
-  return <Vitrine />;
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const viewer = await getViewer();
+  return <Vitrine data={loadVitrine(viewer)} />;
 }

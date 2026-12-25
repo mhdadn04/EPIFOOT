@@ -1,31 +1,64 @@
 'use client';
 
+import { useState } from 'react';
+import { useApp } from '@/lib/context';
+import { ROLES, type RoleKey } from '@/lib/data';
+
+const ROLE_LABEL: Record<RoleKey, string> = {
+  membre: 'Membre', president: 'Président', vp: 'Vice-président', tech: 'Chargé tech', com: 'Chargé com',
+};
+const rows: [string, keyof (typeof ROLES)['membre']][] = [
+  ['Vestiaire, calendrier, inscriptions, pointage, classement', 'admin'],
+  ['Publier des actus sur la vitrine', 'pub'],
+  ['Créer, annuler, reprogrammer des séances', 'admin'],
+  ['Lancer la présence QR, pointer à la main', 'admin'],
+  ['Saisir buteurs et passeurs', 'admin'],
+  ["Gérer l'effectif (fiches, import, export)", 'admin'],
+  ['Attribuer les rôles et leurs dates de fin', 'roles'],
+];
+const ORDER: RoleKey[] = ['membre', 'com', 'tech', 'vp', 'president'];
+
 export function Acces() {
-  const rows: [string, number, number, number, number, number][] = [
-    ['Vestiaire, calendrier, inscriptions, pointage, classement', 1, 1, 1, 1, 1],
-    ['Publier des actus sur la vitrine', 0, 1, 1, 1, 1],
-    ['Créer, annuler, reprogrammer des séances', 0, 0, 1, 1, 1],
-    ['Lancer la présence QR, pointer à la main', 0, 0, 1, 1, 1],
-    ['Saisir buteurs et passeurs', 0, 0, 1, 1, 1],
-    ["Gérer l'effectif (fiches, import, export)", 0, 0, 1, 1, 1],
-    ['Attribuer les rôles et leurs dates de fin', 0, 0, 0, 1, 1],
-  ];
+  const { data, modal, closeModal, mutate, toast } = useApp();
+  if (!data) return null;
   return (
     <>
-      <div className="page-head"><div><div className="sub">Staff</div><h1>Rôles & accès</h1></div><button className="btn primary">+ Attribuer un rôle</button></div>
-      <table className="table matrix"><tr><th>Droit</th><th>Membre</th><th>Chargé com</th><th>Chargé tech*</th><th>Vice-président</th><th>Président</th></tr>
-        {rows.map(([l, ...v]) => (
-          <tr key={l}><td>{l}</td>{v.map((x, i) => <td className={x ? 'yes' : 'no'} key={i}>{x ? '✓' : '—'}</td>)}</tr>
+      <div className="page-head"><div><div className="sub">Staff</div><h1>Rôles & accès</h1></div><button className="btn primary" onClick={() => modal(<AssignModal />)}>+ Attribuer un rôle</button></div>
+      <table className="table matrix"><tr><th>Droit</th>{ORDER.map((r) => <th key={r}>{ROLE_LABEL[r]}</th>)}</tr>
+        {rows.map(([l, flag]) => (
+          <tr key={l}><td>{l}</td>{ORDER.map((r) => <td className={ROLES[r][flag] ? 'yes' : 'no'} key={r}>{ROLES[r][flag] ? '✓' : '—'}</td>)}</tr>
         ))}
       </table>
-      <p className="muted" style={{ fontSize: 13 }}>* Chargé tech : accès staff pendant le projet. À la date de fin, le compte repasse automatiquement en membre.</p>
+      <p className="muted" style={{ fontSize: 13 }}>* Chargé tech : accès staff jusqu&apos;à la date de fin, puis retour automatique au rôle membre.</p>
       <div className="block-title"><h2>Attributions</h2></div>
       <table className="table"><tr><th>Membre</th><th>Rôle</th><th>Depuis</th><th>Fin</th><th></th></tr>
-        <tr><td><b style={{ color: '#fff' }}>Mohamed ALASSANE</b></td><td><span className="chip c-gold">Président</span></td><td>01/10/2026</td><td>—</td><td></td></tr>
-        <tr><td><b style={{ color: '#fff' }}>Tehronne TIGRI</b></td><td><span className="chip c-gold">Vice-président</span></td><td>01/10/2026</td><td>—</td><td><button className="btn sm">Modifier</button></td></tr>
-        <tr><td><b style={{ color: '#fff' }}>Rayann</b></td><td><span className="chip c-blue">Chargé tech</span></td><td>20/12/2026</td><td style={{ color: 'var(--gold)' }}>28/02/2027</td><td><button className="btn sm">Modifier</button></td></tr>
-        <tr><td><b style={{ color: '#fff' }}>Godsave ABALLO</b></td><td><span className="chip c-violet">Chargé com</span></td><td>01/10/2026</td><td>—</td><td><button className="btn sm">Modifier</button></td></tr>
+        {data.roleAssignments.map((r) => (
+          <tr key={r.user_id}><td><b style={{ color: '#fff' }}>{r.full_name}</b> <small className="muted">{r.member_code}</small></td><td><span className="chip c-gold">{ROLE_LABEL[r.role]}</span></td><td>{new Date(r.starts_at).toLocaleDateString('fr-FR')}</td><td style={{ color: r.expires_at ? 'var(--gold)' : undefined }}>{r.expires_at ? new Date(r.expires_at).toLocaleDateString('fr-FR') : '—'}</td>
+            <td><button className="btn sm" onClick={() => mutate('/api/roles', { userId: r.user_id, role: 'membre' }).then((x) => x.ok && toast('Rôle retiré'))}>Retirer</button></td></tr>
+        ))}
       </table>
     </>
   );
+
+  function AssignModal() {
+    const [userId, setUserId] = useState('');
+    const [role, setRole] = useState<RoleKey>('tech');
+    const [expiresAt, setExpiresAt] = useState('');
+    return (
+      <>
+        <h3>Attribuer un rôle</h3>
+        <div className="field"><label>Membre</label><select className="input" value={userId} onChange={(e) => setUserId(e.target.value)}><option value="">— choisir —</option>{data!.stats.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.code})</option>)}</select></div>
+        <div className="field"><label>Rôle</label><select className="input" value={role} onChange={(e) => setRole(e.target.value as RoleKey)}>{ORDER.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></div>
+        <div className="field"><label>Date de fin (optionnelle)</label><input className="input" type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} /></div>
+        <div className="modal-actions">
+          <button className="btn ghost" onClick={closeModal}>Annuler</button>
+          <button className="btn primary" onClick={async () => {
+            if (!userId) { toast('Choisis un membre', 'error'); return; }
+            const r = await mutate('/api/roles', { userId, role, expiresAt: expiresAt || null });
+            if (r.ok) { closeModal(); toast('Rôle attribué'); }
+          }}>Enregistrer</button>
+        </div>
+      </>
+    );
+  }
 }
